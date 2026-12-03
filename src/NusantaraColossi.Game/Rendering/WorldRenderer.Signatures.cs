@@ -5,16 +5,41 @@ using ThreeNet.Effects;
 
 namespace NusantaraColossi.Game.Rendering;
 
-/// <summary>Signature mechanics (flood, shards, cannons, data bolts), vehicles and the GARUDA glider.</summary>
+/// <summary>Signature mechanics (flood, shards, cannons, data bolts), articulated vehicles and the unfolding GARUDA glider.</summary>
 public sealed partial class WorldRenderer
 {
+    private sealed class VehicleVisual
+    {
+        public required Node Root { get; init; }
+        public required Node Body { get; init; }
+        public required Node SteerPivot { get; init; }
+        public required Node[] Wheels { get; init; }
+        public required VehicleKind Kind { get; init; }
+        public float WheelAngle;
+        public float PrevSpeed;
+        public float SmoothedSteer;
+        public float SmoothedPitch;
+        public float SmoothedRoll;
+    }
+
+    private sealed class GliderVisual
+    {
+        public required Node Root { get; init; }
+        public required Node LeftWing { get; init; }
+        public required Node RightWing { get; init; }
+        public float Deploy;
+        public float PrevYaw;
+        public float SmoothedBank;
+        public bool HasPrevYaw;
+    }
+
     private const int StrikePool = 32;
     private readonly Node[] strikeBodies = new Node[StrikePool];
     private readonly Node[] strikeRings = new Node[StrikePool];
     private Material strikeRingMaterial = null!;
     private Material strikeRingBoltMaterial = null!;
-    private readonly List<(Node Root, Node[] Wheels, VehicleKind Kind)> vehicles = [];
-    private readonly Node[] gliders = new Node[Coop.MaxPlayers];
+    private readonly List<VehicleVisual> vehicles = [];
+    private readonly GliderVisual?[] gliders = new GliderVisual?[Coop.MaxPlayers];
     private Emitter? boltSparks;
     private float floodRestLevel;
 
@@ -75,26 +100,38 @@ public sealed partial class WorldRenderer
         // Vehicles are built on demand: a co-op peer's bike appears once that hunter joins.
         SyncVehicleVisuals();
 
-        // The GARUDA glider: a cyan-edged wing above each hunter, hidden until opened.
+        // The GARUDA glider: articulated two-wing batik/cyan wing unfolding above Arka's overhead hands.
         var metal = Mat("vehicle-metal", () => MaterialOptions.Pbr(new Vector4(.12f, .13f, .14f, 1), .8f, .35f));
         var wingMaterial = Mat("glider", () => MaterialOptions.Pbr(new Vector4(.85f, .7f, .35f, .92f), .3f, .4f) with { AlphaMode = AlphaMode.Blend, CullMode = CullMode.None, Emissive = new Vector3(.2f, .6f, .6f), EmissiveIntensity = .4f });
         var edgeMaterial = Mat("glider-edge", () => MaterialOptions.Basic(new Vector4(.3f, .95f, .9f, 1)) with { EmissiveIntensity = 3 });
         for (var i = 0; i < gliders.Length && i < hunters.Count; i++)
         {
-            var wing = hunters[i].Root.CreateChild($"glider-{i}");
-            wing.Position = new Vector3(0, 2.2f, 0);
-            Mesh(box, wingMaterial, Vector3.Zero, new Vector3(4.6f, .05f, 1.3f), wing).CastShadow = true;
-            Mesh(box, edgeMaterial, new Vector3(0, 0, .66f), new Vector3(4.7f, .06f, .05f), wing);
-            Mesh(box, metal, new Vector3(0, -.45f, 0), new Vector3(.04f, .9f, .04f), wing);
-            wing.Visible = false;
-            gliders[i] = wing;
+            var root = hunters[i].Root.CreateChild($"glider-{i}");
+            root.Position = new Vector3(0, 2.08f, .06f);
+            // Center keel, vertical drop struts & grip bar matching Arka's overhead Glide pose
+            Mesh(box, metal, new Vector3(0, 0, 0), new Vector3(.12f, .06f, 1.35f), root);
+            Mesh(box, metal, new Vector3(-.34f, -.22f, 0), new Vector3(.035f, .44f, .035f), root);
+            Mesh(box, metal, new Vector3(.34f, -.22f, 0), new Vector3(.035f, .44f, .035f), root);
+            Mesh(box, metal, new Vector3(0, -.42f, 0), new Vector3(.82f, .04f, .04f), root);
+
+            var leftWing = root.CreateChild("wing-l");
+            leftWing.Position = new Vector3(-.05f, 0, 0);
+            Mesh(box, wingMaterial, new Vector3(-1.18f, 0, -.04f), new Vector3(2.35f, .045f, 1.28f), leftWing).CastShadow = true;
+            Mesh(box, edgeMaterial, new Vector3(-1.18f, 0, .61f), new Vector3(2.38f, .055f, .05f), leftWing);
+
+            var rightWing = root.CreateChild("wing-r");
+            rightWing.Position = new Vector3(.05f, 0, 0);
+            Mesh(box, wingMaterial, new Vector3(1.18f, 0, -.04f), new Vector3(2.35f, .045f, 1.28f), rightWing).CastShadow = true;
+            Mesh(box, edgeMaterial, new Vector3(1.18f, 0, .61f), new Vector3(2.38f, .055f, .05f), rightWing);
+
+            root.Visible = false;
+            gliders[i] = new GliderVisual { Root = root, LeftWing = leftWing, RightWing = rightWing };
         }
     }
 
-
     private void SyncVehicleVisuals()
     {
-        // Procedural trail bikes and jet skis.
+        // Articulated trail bikes (steering fork, suspension body, exact rolling wheels) and jet skis.
         var metal = Mat("vehicle-metal", () => MaterialOptions.Pbr(new Vector4(.12f, .13f, .14f, 1), .8f, .35f));
         var rubber = Mat("vehicle-rubber", () => MaterialOptions.Pbr(new Vector4(.03f, .03f, .03f, 1), 0, .9f));
         var paint = Mat("vehicle-paint", () => MaterialOptions.Pbr(new Vector4(.78f, .55f, .2f, 1), .4f, .3f));
@@ -104,30 +141,39 @@ public sealed partial class WorldRenderer
             var i = vehicles.Count;
             var kind = Encounter.Vehicles[i].Kind;
             var root = Scene.CreateNode(name: $"vehicle-{i}");
+            var body = root.CreateChild("body");
+            Node steerPivot;
             var wheels = Array.Empty<Node>();
             if (kind == VehicleKind.Trail)
             {
-                Mesh(box, metal, new Vector3(0, .62f, 0), new Vector3(.22f, .3f, 1.1f), root).CastShadow = true;   // frame
-                Mesh(box, paint, new Vector3(0, .9f, .25f), new Vector3(.3f, .22f, .5f), root).CastShadow = true;  // tank
-                Mesh(box, rubber, new Vector3(0, .98f, -.3f), new Vector3(.26f, .08f, .6f), root);                  // seat
-                Mesh(box, metal, new Vector3(0, 1.12f, .58f), new Vector3(.7f, .04f, .04f), root);                  // handlebar
-                Mesh(box, glow, new Vector3(0, .95f, .75f), new Vector3(.12f, .08f, .04f), root);                   // headlight
-                var front = Mesh(torus, rubber, new Vector3(0, .36f, .62f), new Vector3(.36f, .36f, 2.4f), root);
+                Mesh(box, metal, new Vector3(0, .62f, 0), new Vector3(.22f, .3f, 1.1f), body).CastShadow = true;   // frame
+                Mesh(box, paint, new Vector3(0, .9f, .25f), new Vector3(.3f, .22f, .5f), body).CastShadow = true;  // tank
+                Mesh(box, rubber, new Vector3(0, .98f, -.3f), new Vector3(.26f, .08f, .6f), body);                  // seat
+                // Articulated front steering head: handlebar, twin fork tubes, headlight & front wheel
+                steerPivot = body.CreateChild("steer");
+                steerPivot.Position = new Vector3(0, .86f, .56f);
+                Mesh(box, metal, new Vector3(0, .26f, .02f), new Vector3(.72f, .04f, .04f), steerPivot);            // handlebar
+                Mesh(box, metal, new Vector3(-.11f, -.18f, .03f), new Vector3(.04f, .68f, .04f), steerPivot);       // fork L
+                Mesh(box, metal, new Vector3(.11f, -.18f, .03f), new Vector3(.04f, .68f, .04f), steerPivot);        // fork R
+                Mesh(box, glow, new Vector3(0, .09f, .19f), new Vector3(.12f, .08f, .04f), steerPivot);             // headlight
+                var front = Mesh(torus, rubber, new Vector3(0, -.50f, .06f), new Vector3(.36f, .36f, 2.4f), steerPivot);
                 var back = Mesh(torus, rubber, new Vector3(0, .36f, -.58f), new Vector3(.36f, .36f, 2.4f), root);
                 front.Rotation = back.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2);
                 wheels = [front, back];
             }
             else
             {
-                Mesh(box, paint, new Vector3(0, .25f, 0), new Vector3(.55f, .32f, 1.4f), root).CastShadow = true;  // hull
-                Mesh(box, paint, new Vector3(0, .28f, 1.25f), new Vector3(.38f, .24f, .4f), root).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -.35f); // nose
-                Mesh(box, rubber, new Vector3(0, .6f, -.25f), new Vector3(.3f, .12f, .7f), root);                  // seat
-                Mesh(box, metal, new Vector3(0, .95f, .5f), new Vector3(.7f, .04f, .04f), root);                   // handlebar
-                Mesh(box, glow, new Vector3(0, .5f, 1.38f), new Vector3(.3f, .05f, .03f), root);
+                Mesh(box, paint, new Vector3(0, .25f, 0), new Vector3(.55f, .32f, 1.4f), body).CastShadow = true;  // hull
+                Mesh(box, paint, new Vector3(0, .28f, 1.25f), new Vector3(.38f, .24f, .4f), body).Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -.35f); // nose
+                Mesh(box, rubber, new Vector3(0, .6f, -.25f), new Vector3(.3f, .12f, .7f), body);                  // seat
+                Mesh(box, glow, new Vector3(0, .5f, 1.38f), new Vector3(.3f, .05f, .03f), body);
+                steerPivot = body.CreateChild("steer");
+                steerPivot.Position = new Vector3(0, .85f, .5f);
+                Mesh(box, metal, new Vector3(0, .1f, 0), new Vector3(.72f, .04f, .04f), steerPivot);               // handlebar
+                Mesh(box, metal, new Vector3(0, -.12f, 0), new Vector3(.08f, .42f, .08f), steerPivot);             // steering column
             }
-            vehicles.Add((root, wheels, kind));
+            vehicles.Add(new VehicleVisual { Root = root, Body = body, SteerPivot = steerPivot, Wheels = wheels, Kind = kind });
         }
-
     }
 
     private void UpdateSignatures(float dt)
@@ -179,23 +225,88 @@ public sealed partial class WorldRenderer
         strikeRingMaterial?.Update(o => o with { BaseColor = new Vector4(.88f, .38f, .23f, pulse) });
         strikeRingBoltMaterial?.Update(o => o with { BaseColor = new Vector4(.3f, .95f, 1f, pulse) });
 
+        var smooth = 1 - MathF.Exp(-10f * dt);
         for (var i = 0; i < vehicles.Count; i++)
         {
             ref readonly var v = ref e.Vehicles[i];
-            var (root, wheels, kind) = vehicles[i];
-            root.Position = v.Position;
-            var lean = v.Rider >= 0 && v.Rider < e.Players.Count ? Math.Clamp(Mathx.WrapAngle(e.Players[v.Rider].Yaw - v.Yaw) * 2, -.3f, .3f) : 0;
-            var bob = kind == VehicleKind.JetSki ? MathF.Sin(Time * 2.1f + i) * .06f : 0;
-            root.Rotation = Quaternion.CreateFromYawPitchRoll(v.Yaw, kind == VehicleKind.JetSki ? -MathF.Min(.18f, v.Speed * .012f) : 0, lean);
-            root.Position += Vector3.UnitY * bob;
-            foreach (var wheel in wheels)
-                wheel.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2) * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -Time * v.Speed / .36f);
+            var vis = vehicles[i];
+            var steerTarget = v.Rider >= 0 && v.Rider < e.Players.Count
+                ? Math.Clamp(Mathx.WrapAngle(e.Players[v.Rider].Yaw - v.Yaw) * 1.8f, -.42f, .42f)
+                : 0f;
+            var accel = dt > 1e-4f ? (v.Speed - vis.PrevSpeed) / dt : 0f;
+            vis.PrevSpeed = v.Speed;
+            vis.SmoothedSteer += (steerTarget - vis.SmoothedSteer) * smooth;
+
+            var absSpeed = MathF.Abs(v.Speed);
+            if (vis.Kind == VehicleKind.Trail)
+            {
+                var targetPitch = Math.Clamp(-accel * .014f, -.14f, .16f); // squat under throttle, dive under braking
+                var targetRoll = Math.Clamp(vis.SmoothedSteer * (.35f + absSpeed * .045f), -.34f, .34f);
+                vis.SmoothedPitch += (targetPitch - vis.SmoothedPitch) * smooth;
+                vis.SmoothedRoll += (targetRoll - vis.SmoothedRoll) * smooth;
+
+                vis.Root.Position = v.Position;
+                vis.Root.Rotation = Quaternion.CreateFromYawPitchRoll(v.Yaw, 0, vis.SmoothedRoll);
+                // Suspension bounce over uneven savanna/terrain when rolling + idle engine hum
+                var bounce = absSpeed > .4f
+                    ? MathF.Sin(Time * (11f + absSpeed * 1.1f) + i) * MathF.Min(.045f, absSpeed * .004f)
+                    : (v.Rider >= 0 ? MathF.Sin(Time * 22f) * .006f : 0f);
+                vis.Body.Position = new Vector3(0, bounce, 0);
+                vis.Body.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, vis.SmoothedPitch);
+                vis.SteerPivot.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, vis.SmoothedSteer);
+
+                vis.WheelAngle -= dt * v.Speed / .36f;
+                var wheelRot = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2)
+                    * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, vis.WheelAngle);
+                foreach (var wheel in vis.Wheels) wheel.Rotation = wheelRot;
+            }
+            else
+            {
+                var waveBob = MathF.Sin(Time * 2.1f + i * 1.3f) * .07f + MathF.Sin(Time * 3.7f + i) * .025f;
+                var wavePitch = MathF.Cos(Time * 1.9f + i) * .04f;
+                var waveRoll = MathF.Sin(Time * 1.6f + i * 2.1f) * .055f;
+                var targetPitch = -MathF.Min(.24f, absSpeed * .016f) + Math.Clamp(-accel * .01f, -.08f, .1f) + wavePitch;
+                var targetRoll = Math.Clamp(vis.SmoothedSteer * (.35f + absSpeed * .04f), -.35f, .35f) + waveRoll;
+                vis.SmoothedPitch += (targetPitch - vis.SmoothedPitch) * smooth;
+                vis.SmoothedRoll += (targetRoll - vis.SmoothedRoll) * smooth;
+
+                vis.Root.Position = v.Position + Vector3.UnitY * waveBob;
+                vis.Root.Rotation = Quaternion.CreateFromYawPitchRoll(v.Yaw, vis.SmoothedPitch, vis.SmoothedRoll);
+                vis.SteerPivot.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, vis.SmoothedSteer);
+            }
         }
 
+        // Unfolding & aerodynamic banking GARUDA glider
+        var gust = e.GustStrength;
         for (var i = 0; i < gliders.Length; i++)
         {
-            if (gliders[i] is null) continue;
-            gliders[i].Visible = i < e.Players.Count && e.Players[i].Gliding;
+            if (gliders[i] is not { } g) continue;
+            var active = i < e.Players.Count && e.Players[i].Gliding;
+            var targetDeploy = active ? 1f : 0f;
+            g.Deploy += (targetDeploy - g.Deploy) * (1 - MathF.Exp((active ? -11f : -16f) * dt));
+            var shown = g.Deploy > .02f;
+            g.Root.Visible = shown;
+            if (!shown) { g.HasPrevYaw = false; continue; }
+
+            var p = e.Players[i];
+            var yawRate = g.HasPrevYaw && dt > 1e-4f ? Mathx.WrapAngle(p.Yaw - g.PrevYaw) / dt : 0f;
+            g.PrevYaw = p.Yaw;
+            g.HasPrevYaw = true;
+            var targetBank = Math.Clamp(-yawRate * .24f, -.38f, .38f);
+            g.SmoothedBank += (targetBank - g.SmoothedBank) * (1 - MathF.Exp(-8f * dt));
+
+            var speed = new Vector2(p.Velocity.X, p.Velocity.Z).Length();
+            var pitch = Math.Clamp((speed - Glider.CruiseSpeed) * .03f, -.16f, .24f);
+            g.Root.Rotation = Quaternion.CreateFromYawPitchRoll(0, pitch, g.SmoothedBank);
+
+            // Smooth spring-unfold + subtle aerodynamic wing flutter amplified by wind gusts
+            var span = .12f + .88f * g.Deploy;
+            var flutter = MathF.Sin(Time * (12f + gust * 14f) + i) * (.025f + gust * .07f);
+            var dihedral = -0.58f * (1f - g.Deploy) + .08f + flutter;
+            g.LeftWing.Scale = new Vector3(span, 1, .6f + .4f * g.Deploy);
+            g.RightWing.Scale = new Vector3(span, 1, .6f + .4f * g.Deploy);
+            g.LeftWing.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -dihedral);
+            g.RightWing.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, dihedral);
         }
     }
 

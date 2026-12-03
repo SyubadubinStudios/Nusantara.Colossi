@@ -20,6 +20,7 @@ public sealed partial class WorldRenderer
     private Vector3 scanOrigin;
     private Node hackBeam = null!;
     private float hackTime;
+    private int hackSlot;
     private CharacterVisual? decoy;
     private float decoyTime;
     private Node telegraph = null!;
@@ -201,21 +202,83 @@ public sealed partial class WorldRenderer
         }
     }
 
+    private Vector3 LookTargetFor(Player p)
+    {
+        var colossus = Encounter.Colossus;
+        if (colossus.IsDefeated) return Vector3.Zero;
+        // When climbing, look toward the nearest intact open core if close; otherwise the guardian's head.
+        if (p.Mode == PlayerMode.Attached)
+        {
+            var best = Vector3.Zero;
+            var bestDistSq = 25f * 25f;
+            var cores = Encounter.Blueprint.Cores;
+            for (var i = 0; i < cores.Length; i++)
+            {
+                if (colossus.Cores[i].Destroyed) continue;
+                var pos = ColossusRig.CoreWorld(Encounter.Blueprint, cores[i], colossus.PartWorld).Position;
+                var dSq = Vector3.DistanceSquared(p.BodyCenter, pos);
+                if (dSq < bestDistSq) { bestDistSq = dSq; best = pos; }
+            }
+            if (best != Vector3.Zero) return best;
+        }
+        var head = Encounter.Blueprint.HeadPart;
+        return colossus.PartWorld[Math.Max(0, head)].Translation;
+    }
+
     private void UpdateCharacters(float dt, int localSlot)
     {
         var players = Encounter.Players;
+        var colossus = Encounter.Colossus;
+        var gust = Encounter.GustStrength;
+        var colossusShake = colossus.ShakeIntensity;
+        var colossusDanger = colossus.State is ColossusState.ShakeOff or ColossusState.ShakeWarn || colossus.Rage >= 2;
         for (var i = 0; i < hunters.Count; i++)
         {
             if (i < players.Count)
             {
-                hunters[i].Update(players[i], dt);
-                drones[i].Update(players[i], dt, Time);
+                var p = players[i];
+                var shake = p.Mode == PlayerMode.Attached && (uint)p.Contact.Box < (uint)Encounter.Climb.Count && Encounter.Climb[p.Contact.Box].Owner == 0
+                    ? colossusShake
+                    : 0f;
+                hunters[i].Update(p, Encounter.Climb, Encounter.Region, shake, gust, dt);
+                var alert = p.Stamina < p.Stats.MaxStamina * .22f || p.Breath < .35f || p.Health < p.Stats.MaxHealth * .28f
+                    || (p.Mode == PlayerMode.Attached && colossusDanger);
+                drones[i].Update(p, LookTargetFor(p), alert, dt, Time);
             }
             else
             {
                 hunters[i].Root.Visible = false;
                 drones[i].Hide();
             }
+        }
+    }
+
+    /// <summary>
+    /// Runs AFTER <c>Scene.UpdateAnimations(dt)</c> to apply Hand &amp; Foot Climbing IK and Head Look-At
+    /// on top of animated bones, then commits skinning without overwriting the IK overrides.
+    /// </summary>
+    private void ApplyPostAnimation(float dt)
+    {
+        var players = Encounter.Players;
+        var anyModified = false;
+        var count = Math.Min(players.Count, hunters.Count);
+        for (var i = 0; i < count; i++)
+        {
+            var lookTarget = LookTargetFor(players[i]);
+            if (hunters[i].ApplyPostAnimation(players[i], lookTarget, dt)) anyModified = true;
+            if (drones[i].ApplyPostAnimation(lookTarget, dt)) anyModified = true;
+        }
+        if (!anyModified) return;
+        for (var i = 0; i < count; i++)
+        {
+            hunters[i].MuteClips();
+            drones[i].MuteClips();
+        }
+        Scene.UpdateAnimations(0f);
+        for (var i = 0; i < count; i++)
+        {
+            hunters[i].RestoreClips();
+            drones[i].RestoreClips();
         }
     }
 
@@ -267,6 +330,8 @@ public sealed partial class WorldRenderer
                 break;
             case GameEventKind.Hack:
                 hackTime = .9f;
+                hackSlot = e.Slot;
+                if ((uint)e.Slot < (uint)drones.Count) drones[e.Slot].Hack();
                 break;
             case GameEventKind.Decoy:
                 decoy ??= new CharacterVisual(this, Scene, "decoy", Vector3.One, hologram: true);
@@ -318,11 +383,12 @@ public sealed partial class WorldRenderer
         }
 
         hackTime = MathF.Max(0, hackTime - dt);
-        var beaming = hackTime > 0 && localSlot < drones.Count;
+        var beamSlot = (uint)hackSlot < (uint)drones.Count ? hackSlot : localSlot;
+        var beaming = hackTime > 0 && (uint)beamSlot < (uint)drones.Count;
         hackBeam.Visible = beaming;
         if (beaming)
         {
-            var from = drones[localSlot].Position;
+            var from = drones[beamSlot].Position;
             var head = Encounter.Blueprint.HeadPart;
             var to = Encounter.Colossus.PartWorld[Math.Max(0, head)].Translation;
             var mid = (from + to) * .5f;
@@ -335,7 +401,10 @@ public sealed partial class WorldRenderer
         if (decoy is not null)
         {
             decoyTime = MathF.Max(0, decoyTime - dt);
-            decoy.Root.Visible = decoyTime > 0 && MathF.Sin(Time * 30) > -.6f;
+            var decoyVisible = decoyTime > 0 && MathF.Sin(Time * 30) > -.6f;
+            decoy.Root.Visible = decoyVisible;
+            if (decoyVisible)
+                decoy.UpdateDecoy(Encounter.Colossus.Pose.Position, dt, Time);
         }
 
         var tele = hunterInstinct ? Encounter.Colossus.Telegraph() : null;

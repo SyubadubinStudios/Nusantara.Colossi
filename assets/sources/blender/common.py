@@ -112,17 +112,19 @@ def downscale_images(max_size, tmpdir=None):
         new.name = new.name[:-3]
 
 
-def export_glb(path, animations=False, image_format='JPEG', jpeg_quality=85):
+def export_glb(path, animations=False, image_format='JPEG', jpeg_quality=85, skins=None):
     """Mobile budget default: all textures re-encoded as JPEG inside the GLB."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if skins is None:
+        skins = animations
     kw = dict(filepath=path, export_format='GLB', use_selection=False, export_yup=True,
-              export_apply=True, export_image_format=image_format)
+              export_apply=True, export_image_format=image_format,
+              export_skins=skins, export_def_bones=False)
     if image_format == 'JPEG':
         kw['export_jpeg_quality'] = jpeg_quality
     if animations:
         kw.update(export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True,
-                  export_frame_range=False, export_anim_single_armature=True, export_skins=True,
-                  export_def_bones=False)
+                  export_frame_range=False, export_anim_single_armature=True)
     else:
         kw.update(export_animations=False)
     bpy.ops.export_scene.gltf(**kw)

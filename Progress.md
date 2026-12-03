@@ -2,6 +2,32 @@
 
 *Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios · Made by Ariana Mischa Fadhila of Syubadubin Studios*
 
+## 2026-12-03: v0.4.0 — Full Rodin re-rigging, natural animations & climbing IK overhaul
+
+### Done
+
+- **Main character (Arka) re-rigged & re-animated (`process_arka.py`, `arka_anim.py`):**
+  - Rebuilt directly from original `assets/sources/rodin/arka.glb` (34,075 tris) with a **25-bone anatomical rig** (`ArkaRig`): spine S-curve (`hips`, `spine`, `chest`, `neck`, `head`), clavicles, arms, hands, fingers, legs, feet, toes, an isolated rigid `kris_sheath` bone (eliminating thigh-to-scabbard stretching), and a `weapon.R` socket bone.
+  - Authored **25 biomechanical 60 fps clips** (`Idle`, `Walk`, `Run`, `Sprint`, `Jump`, `Fall`, `Land`, `Dodge`, `Climb`, `ClimbDown`, `ClimbLeft`, `ClimbRight`, `ClimbIdle`, `ClimbBrace`, `Hang`, `Mantle`, `StandBrace`, `Stab`, `StabRelease`, `ClimbStab`, `ClimbStabRelease`, `Swim`, `Death`, `Ride`, `Glide`) with scapulohumeral clavicle coupling, rest-pose compensation, foot roll, finger grip curl, and secondary scabbard swing (`assets/models/arka.glb`, 2.14 MB).
+  - Upgraded `CharacterVisual.cs` with the full 25-clip state machine (computing true surface-local climbing velocity from `ClimbWorld` on moving colossi), drawn glowing Energy Kris on `weapon.R`, rigged animated hologram Decoy, terrain-floor guard on low ankle climbs, subtle Head Look-At, and **real working post-animation Hand & Foot Climbing IK** (fixing the previous pipeline ordering bug where `Scene.UpdateAnimations(dt)` overwrote IK every frame, committing IK overrides via zero-weight `Scene.UpdateAnimations(0f)`).
+- **GARUDA Drone NPC & fallback heads re-rigged (`process_drone.py`, `process_static.py`, `process_lods.py`):**
+  - Rebuilt from original `assets/sources/rodin/garuda-drone.glb` (15,520 tris) as a **13-bone pentacopter + bird rig** (`GarudaDroneRig`): cleanly separated all 5 actual Rodin propellers (`FL`, `FR`, `ML`, `MR`, `Rear`) onto their measured motor shaft axes with flexing arms, articulated head, and golden feather crest, plus **5 clips** (`Hover`, `Fly`, `Scan`, `Hack`, `Alert`; `assets/models/garuda-drone.glb`, 0.98 MB).
+  - Upgraded `DroneVisual` to crossfade all 5 clips, align subtle cyan blur discs directly onto the 5 real rotor shafts, bank/pitch in its own local heading frame, react to `Hack`/`Scan`/`Alert`, and track the colossus with its head.
+  - Upgraded all 8 fallback Rodin heads (`assets/models/heads/*.glb` + `lod1/*.glb`) with a lightweight 3-bone rig (`head_root`, `jaw`, `crown`) and `Idle`/`Roar` clips.
+- **All 9 original Rodin colossi re-rigged as continuous smooth-skinned armatures (`process_bodies.py`, `colossus_anim.py`, `tools/rigdump`, `WorldRenderer.Colossus.cs`):**
+  - Replaced rigid split `part-<i>` chunks with **one continuous smooth-skinned mesh per guardian** and a bespoke `ColossusRig` armature (`part-0..N-1` + anatomical sub-bones: knees, feet, elbows, hands, chest, jaws, 3-segment feathered wings on Garuda Agung, billowing sails on Kapal Majapahit, flowing skirt panels on Dewi Padi, whipping tail tips), with topology-guarded SDF + capsule weighting and baked 60 fps clips in `.blend`/`.glb` (near 1.66–1.87 MB, skinned LOD1 0.42–0.50 MB).
+  - Upgraded `ColossusRig.cs` with asymmetric stride waves, lateral hip weight-shift, pelvis/torso counter-twist, stomp/roar anticipation & compression recoil, phase-propagated shake-off, Garuda wing roll, and Komodo spine undulation.
+  - Rewrote `WorldRenderer.Colossus.cs` to sync primary `part-<i>` bones 1:1 to deterministic `Colossus.PartWorld[i]`, drive all 15 anatomical sub-bone types in real time (moderated on whichever limb a hunter is actively climbing), enable GPU skinning (`NC_CPU_SKIN=1` fallback toggle), and animate rotating core seal rings with heartbeat scale and stab-impact recoil.
+- **Other objects & world props (`WorldRenderer.Signatures.cs`, `WorldRenderer.Environment.cs`):**
+  - Articulated unfolding GARUDA glider (spring-deploying wings, aerodynamic banking, gust flutter), Trail Bike (turning steering fork/handlebar, acceleration squat/brake dive, suspension bounce, accumulated wheel spin), Jet Ski (turning handlebar, wave pitch/roll, bow lift), plus bobbing Banda Sea wrecks, levitating shrine lamps, and humming Jakarta neon signs.
+- **Verification:** All **85/85 tests pass** (`82/82` Core + `3/3` Net loopback). Visually inspected Blender pose QA renders (Arka, GARUDA drone, all 9 colossi), real in-game Desktop gallery captures of all 9 GPU-skinned guardians, live hunting/climbing captures (`Bromo`, `Kalimantan`, `Ijen`, `Nusantara`), and regenerated all 16 bilingual doc screenshots (`docs/images/*.png`) plus marketing post `07-ingame-bromo-16x9.jpg`.
+
+### Known gaps (honest status)
+
+- Collider boxes on tapered feet/toes (e.g., Orangutan Purba / Garuda Agung lower toes) remain rectangular prisms while the Rodin meshes taper; Arka can still appear slightly off the concave gap between giant toes when gripping the very bottom of a foot.
+- All clips are procedural biomechanical keyframes authored in Python/Blender rather than motion capture.
+- Android mid-range device benchmarking (now including GPU skinning), cross-machine co-op over LAN/NAT, and Linux/macOS hardware runs remain unverified on real devices.
+
 ## 2026-11-26: Orangutan colliders
 
 ### Done

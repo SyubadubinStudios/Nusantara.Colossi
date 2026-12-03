@@ -135,6 +135,7 @@ public sealed partial class WorldRenderer : IDisposable
         UpdateSignatures(dt);
         UpdateWeather(dt);
         Scene.UpdateAnimations(dt);
+        ApplyPostAnimation(dt);
     }
 
     private void UpdateWeather(float dt)

@@ -13,9 +13,9 @@ The game loads assets by the exact paths below. If a file is missing, it falls b
 
 ## Conventions
 
-- glTF 2.0 binary (`.glb`), +Y up, **front faces −Z**, metres.
-- Arka and the drone stand on Y = 0, centred on X/Z. Heads are centred on X/Z with the bottom at Y = 0 and are **1.0 m tall**, so the game scales them.
-- Mobile budget: textures are 1024 px and stored as **JPEG** inside the GLB (base color, metallic-roughness and normal maps). Every game GLB is ≤ 1.5 MB.
+- glTF 2.0 binary (`.glb`), +Y up, **front faces −Z** for Arka, drone and heads (**+Z** for full-body colossi matching `ColossusRig`), metres.
+- Arka and the drone stand on Y = 0, centred on X/Z. Heads are centred on X/Z with the bottom at Y = 0 and are **1.0 m tall**, so the game scales them. Full-body colossi are fitted in world metres to `sources/rodin/rigs.json`.
+- Mobile budget: textures are 1024 px and stored as **JPEG** inside the GLB (base color, metallic-roughness and normal maps), with 512 px LOD1s (≤ 0.5 MB) for colossus bodies and fallback heads.
 - Full-resolution versions are kept: `sources/blender/*.blend` holds 2048 px textures, and `sources/blender/hires/*.glb` holds 2048 px PNG exports with the same geometry and orientation.
 
 ## 2D art — Rodin `GenerateImageWithGptImageFlare`
@@ -42,18 +42,12 @@ Hunyuan 3D was tried first, and **all 10 jobs failed** (`ResourceInsufficient`).
 
 Bounds are in glTF space (X, Y, Z), in metres, as measured by re-importing each exported GLB.
 
-| File | Generator | Blender step | Tris (raw → final) | Bounds min → max | Size |
+| File | Generator | Blender step | Tris (raw → final) | Rig / Clips | Size |
 |---|---|---|---|---|---|
-| `models/arka.glb` | Rodin 3D | `process_arka.py` | 34,075 → 34,075 | (−0.82, 0, −0.185) → (0.82, 1.80, 0.185) | 1.47 MB |
-| `models/garuda-drone.glb` | Rodin 3D | `process_static.py` | 35,525 → 14,549 | (−0.30, 0, −0.325) → (0.30, 0.211, 0.325) | 0.64 MB |
-| `models/heads/gedung-titan.glb` | Rodin 3D | `process_static.py` | 36,289 → 24,249 | (−0.277, 0, −0.311) → (0.277, 1, 0.311) | 0.84 MB |
-| `models/heads/kerbau-langit.glb` | Rodin 3D | `process_static.py` | 32,610 → 24,250 | (−0.506, 0, −0.345) → (0.506, 1, 0.345) | 0.90 MB |
-| `models/heads/dewi-padi.glb` | Rodin 3D | `process_static.py` | 37,848 → 24,250 | (−0.41, 0, −0.324) → (0.41, 1, 0.324) | 0.99 MB |
-| `models/heads/leviathan.glb` | Rodin 3D | `process_static.py` | 39,702 → 24,250 | (−0.497, 0, −0.298) → (0.497, 1, 0.298) | 1.03 MB |
-| `models/heads/orangutan-purba.glb` | Rodin 3D | `process_static.py` | 32,988 → 24,250 | (−0.352, 0, −0.365) → (0.352, 1, 0.365) | 0.97 MB |
-| `models/heads/komodo-agung.glb` | Rodin 3D | `process_static.py` | 33,252 → 24,250 | (−0.486, 0, −0.512) → (0.486, 1, 0.512) | 0.97 MB |
-| `models/heads/penjaga-api-biru.glb` | Rodin 3D | `process_static.py` | 33,428 → 24,250 | (−0.349, 0, −0.43) → (0.349, 1, 0.43) | 0.91 MB |
-| `models/heads/kapal-majapahit.glb` | Rodin 3D | `process_static.py` | 33,890 → 24,250 | (−0.407, 0, −0.166) → (0.407, 1, 0.166) | 0.95 MB |
+| `models/arka.glb` | Rodin 3D | `process_arka.py` + `arka_anim.py` | 34,075 → 34,075 | 25 bones / 25 clips (60 fps) | 2.14 MB |
+| `models/garuda-drone.glb` | Rodin 3D | `process_drone.py` | 35,525 → 15,520 | 13 bones (5 spinning rotors) / 5 clips | 0.98 MB |
+| `models/bodies/*.glb` (9 guardians) | Rodin 3D | `process_bodies.py` + `colossus_anim.py` | ~36k → ~31k (LOD1 ~8.2k) | Continuous smooth-skinned (12–24 bones) / 7–8 clips | 1.66–1.87 MB (LOD1 0.42–0.50 MB) |
+| `models/heads/*.glb` (8 fallback heads) | Rodin 3D | `process_static.py` + `process_lods.py` | ~35k → ~24k (LOD1 ~6k) | 3 bones (`head_root`, `jaw`, `crown`) / 2 clips | 1.08–1.30 MB (LOD1 0.33–0.43 MB) |
 
 What the Blender processing does:
 
@@ -66,23 +60,11 @@ What the Blender processing does:
 
 The heads' front orientation was checked in rendered previews. Some heads are relief-like and have flat backs (komodo-agung, leviathan, kapal-majapahit). That is fine for a front-facing reveal shot, but they are not fully sculpted in the round.
 
-### Arka rig and animations
+### Arka, GARUDA Drone & Colossus rigs and animations
 
-- **Rig:** a simple 17-bone humanoid named `ArkaRig`. Bones: `hips`, `spine`, `chest`, `neck`, `head`, `upper_arm.L/R`, `lower_arm.L/R`, `hand.L/R`, `upper_leg.L/R`, `lower_leg.L/R`, `foot.L/R`. The bones are fitted to the mesh, and the arm line is fitted from the vertices.
-- **Rest pose:** Rodin delivered a shallow **A-pose**, with arms about 19.6° below horizontal. The rig's rest pose matches the mesh, and the actions compensate for it.
-- **Skinning:** automatic (bone-heat) weights succeeded, leaving 0.2% of vertices unweighted. Those 40 vertices were assigned to the nearest bone. The exporter keeps the 4 strongest influences per vertex.
-- **Animations** were authored procedurally at 30 fps and exported as glTF animations (`export_animation_mode='ACTIONS'`). Re-importing the GLB confirms all six:
-
-| Name | Length | Type | Notes |
-|---|---|---|---|
-| `Idle` | 2.0 s | loop | breathing, slight arm sway |
-| `Run` | 0.8 s | loop | in place, arms opposite legs, forward lean |
-| `Climb` | 1.0 s | loop | hand-over-hand, facing the wall (−Z), legs stepping |
-| `Jump` | 0.6 s | one-shot | crouch → launch → tuck → land-ready; hips rise and fall (root offset on `hips`) |
-| `Stab` | 0.7 s | one-shot | two-handed overhead wind-up, then a downward stab with forward lean |
-| `Hang` | 1.5 s | loop | both arms overhead gripping, legs dangling with sway |
-
-All motion is in place: the hips bob, but there is no root translation. The animations are functional placeholders authored in code, not motion capture, so expect to polish them later.
+- **Arka (`ArkaRig`, 25 bones):** `hips`, `spine`, `chest`, `neck`, `head`, `clavicle.L/R`, `upper_arm.L/R`, `lower_arm.L/R`, `hand.L/R`, `fingers.L/R`, `upper_leg.L/R`, `lower_leg.L/R`, `foot.L/R`, `toe.L/R`, rigid `kris_sheath`, and `weapon.R`. Fitted to Rodin's natural A-pose anatomy with 2-pass Laplacian weight smoothing and isolated rigid sheath vertices. **25 biomechanical 60 fps clips** authored in `arka_anim.py` covering ground locomotion (`Idle`, `Walk`, `Run`, `Sprint`, `Jump`, `Fall`, `Land`, `Dodge`), directional climbing & mounting (`Climb`, `ClimbDown`, `ClimbLeft`, `ClimbRight`, `ClimbIdle`, `ClimbBrace`, `Hang`, `Mantle`, `StandBrace`), combat (`Stab`, `StabRelease`, `ClimbStab`, `ClimbStabRelease`), and traversal (`Swim`, `Ride`, `Glide`, `Death`).
+- **GARUDA Drone (`GarudaDroneRig`, 13 bones):** `body`, `head`, `crest`, `arm.FL/FR/ML/MR/Rear`, and cleanly detached spinning `rotor.FL/FR/ML/MR/Rear` on true motor shaft axes, with **5 clips** (`Hover`, `Fly`, `Scan`, `Hack`, `Alert`).
+- **Colossus Bodies (`ColossusRig`, 12–24 bones each):** All 9 original Rodin guardian models are exported as **continuous smooth-skinned meshes** (`part-0..N-1` plus anatomical sub-bones for knees, feet, elbows, hands, chest, jaws, 3-segment eagle wings, billowing sails, flowing skirt panels, and whipping tail tips), with topology-guarded SDF + capsule weighting and 7–8 baked 60 fps clips in `.blend`/`.glb` (near + skinned LOD1). In-game, `WorldRenderer.Colossus.cs` syncs primary `part-<i>` bones 1:1 to deterministic `Colossus.PartWorld[i]` and drives all sub-bones in real time with GPU skinning.
 
 ## Voice — Rodin `GenerateVoiceWithElevenLabsV3` (voice "Aria", language `id`)
 
@@ -113,10 +95,11 @@ The ElevenLabs MP3s were converted with ffmpeg to 44.1 kHz, mono, 16-bit PCM WAV
 
 | Script | Purpose |
 |---|---|
-| `common.py` | import, join, normalise, decimate, texture downscale, export and validate helpers |
-| `process_static.py` | builds the drone and the 8 heads |
-| `process_arka.py` | normalises Arka, builds the rig and weights, authors the 6 actions and exports |
-| `probe_raw.py`, `drone_tilt_probe.py`, `preview.py`, `dump_arka_rig.py`, `render_arka_actions.py` | QA and analysis helpers |
+| `common.py` | import, join, normalise, decimate, texture downscale, export (with optional skinned LOD) and validate helpers |
+| `process_arka.py` + `arka_anim.py` | builds Arka's 25-bone rig, isolated rigid `kris_sheath` weights, and 25 biomechanical 60 fps clips |
+| `process_drone.py` | detaches GARUDA's 5 real propellers, builds the 13-bone pentacopter rig, and authors 5 clips |
+| `process_bodies.py` + `colossus_anim.py` | builds continuous smooth-skinned armatures (near + skinned LOD1) and 60 fps clips for all 9 Rodin colossi |
+| `process_static.py` + `process_lods.py` | rigs and exports the 8 fallback guardian heads (3-bone jaw/crown rig) and 512 px LOD1s |
 
 ---
 
@@ -137,10 +120,12 @@ Game memuat aset dari path persis di atas. Jika sebuah file tidak ada, game mema
 
 ### Ringkasan aset
 - **Seni 2D (GPT Image Flare):** key art, potret Arka, ikon aplikasi, dan 8 gambar establishing shot colossus. Lihat tabel di bagian English untuk ukuran dan kualitasnya.
-- **Model 3D (Rodin 3D, bukan Hunyuan):** `arka.glb` (34.075 segitiga, tinggi 1,8 m, ber-rig), `garuda-drone.glb` (14.549 segitiga, lebar 0,6 m), dan 8 kepala di `models/heads/` (masing-masing sekitar 24.250 segitiga, tinggi 1,0 m). Jumlah segitiga, batas (bounds) dan ukuran file per model ada di tabel bagian English.
-- **Rig Arka:** humanoid sederhana dengan 17 tulang. Bobot otomatis (bone heat) berhasil; 0,2% vertex tanpa bobot diberikan ke tulang terdekat. Mesh dari Rodin berpose A (lengan sekitar 19,6° di bawah horizontal), dan animasi mengompensasinya.
-- **Animasi (glTF):** `Idle` (2,0 s, loop), `Run` (0,8 s, loop), `Climb` (1,0 s, loop, menghadap dinding −Z), `Jump` (0,6 s), `Stab` (0,7 s, tusukan dua tangan ke bawah), `Hang` (1,5 s, loop). Semua animasi di tempat (in place), tanpa translasi root. Animasi ini dibuat lewat kode sebagai placeholder fungsional, bukan motion capture.
-- **Suara (ElevenLabs v3, suara "Aria", bahasa `id`):** `intro`, `scan`, `grip`, `core`, `victory`, `enrage` di `audio/voice/`, dalam format WAV 44,1 kHz mono 16-bit.
+- **Model 3D (Rodin 3D, bukan Hunyuan):**
+  - `arka.glb` (34.075 segitiga, tinggi 1,8 m, **25 tulang** dengan isolasi kaku `kris_sheath` & soket `weapon.R`, **25 klip 60 fps** termasuk memanjat 4 arah, `ClimbBrace`, `Mantle`, `StandBrace`, `ClimbStab`, `Ride`, `Glide`; 2,14 MB).
+  - `garuda-drone.glb` (15.520 segitiga, lebar 0,6 m, **13 tulang pentacopter** dengan 5 baling-baling asli berputar bersih + kepala & jambul emas, **5 klip**: `Hover`, `Fly`, `Scan`, `Hack`, `Alert`; 0,98 MB).
+  - `models/bodies/*.glb` (**9 penjaga full-body continuous smooth-skinned**, 12–24 tulang dengan sub-tulang lutut/siku/rahang/sayap/layar/rok/ekor, 7–8 klip 60 fps + LOD1 ber-skin; 1,66–1,87 MB, LOD1 0,42–0,50 MB).
+  - `models/heads/*.glb` (8 kepala fallback ber-rig 3 tulang `head_root`/`jaw`/`crown` + klip `Idle`/`Roar` dan LOD1; 1,08–1,30 MB).
+- **Suara (ElevenLabs v3, suara "Aria", bahasa `id` & `en`):** 11 dialog GARUDA di `audio/voice/`, dalam format WAV 44,1 kHz mono 16-bit.
 
 ### Kegagalan dan catatan
 - **Hunyuan 3D:** ke-10 generasi gagal (`ResourceInsufficient`). Semuanya diganti dengan Rodin 3D dan tidak dicoba ulang dengan Hunyuan.

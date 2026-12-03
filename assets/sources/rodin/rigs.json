@@ -3,11 +3,24 @@
     "archetype": "Quadruped",
     "height": 31,
     "rootHeight": 19.5,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Charge",
+      "ShakeOff"
+    ],
+    "stompRole": "LegFrontLeft",
     "parts": [
       {
         "id": "body",
+        "parent": -1,
         "role": "Body",
         "surface": "Fur",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -18,6 +31,13 @@
           5.5,
           13
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -39,8 +59,14 @@
       },
       {
         "id": "hump",
+        "parent": 0,
         "role": "Hump",
         "surface": "Fur",
+        "joint": [
+          0,
+          5.5,
+          5
+        ],
         "center": [
           0,
           2.5,
@@ -51,6 +77,13 @@
           2.6,
           4.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -72,8 +105,14 @@
       },
       {
         "id": "leg-fl",
+        "parent": 0,
         "role": "LegFrontLeft",
         "surface": "Moss",
+        "joint": [
+          -4.2,
+          -5.5,
+          9.5
+        ],
         "center": [
           0,
           -7,
@@ -84,6 +123,13 @@
           7,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.34,
         "world": [
           1,
           0,
@@ -105,8 +151,14 @@
       },
       {
         "id": "leg-fr",
+        "parent": 0,
         "role": "LegFrontRight",
         "surface": "Moss",
+        "joint": [
+          4.2,
+          -5.5,
+          9.5
+        ],
         "center": [
           0,
           -7,
@@ -117,6 +169,13 @@
           7,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.34,
         "world": [
           1,
           0,
@@ -138,8 +197,14 @@
       },
       {
         "id": "leg-bl",
+        "parent": 0,
         "role": "LegBackLeft",
         "surface": "Moss",
+        "joint": [
+          -4.2,
+          -5.5,
+          -9.5
+        ],
         "center": [
           0,
           -7,
@@ -150,6 +215,13 @@
           7,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.34,
         "world": [
           1,
           0,
@@ -171,8 +243,14 @@
       },
       {
         "id": "leg-br",
+        "parent": 0,
         "role": "LegBackRight",
         "surface": "Moss",
+        "joint": [
+          4.2,
+          -5.5,
+          -9.5
+        ],
         "center": [
           0,
           -7,
@@ -183,6 +261,13 @@
           7,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.34,
         "world": [
           1,
           0,
@@ -204,8 +289,14 @@
       },
       {
         "id": "neck",
+        "parent": 0,
         "role": "Neck",
         "surface": "Fur",
+        "joint": [
+          0,
+          1.5,
+          13
+        ],
         "center": [
           0,
           0,
@@ -216,6 +307,13 @@
           3.2,
           3.5
         ],
+        "tilt": [
+          0.3,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -237,8 +335,14 @@
       },
       {
         "id": "head",
+        "parent": 6,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          7
+        ],
         "center": [
           0,
           -0.5,
@@ -249,6 +353,13 @@
           3.6,
           4
         ],
+        "tilt": [
+          0.35,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -270,8 +381,14 @@
       },
       {
         "id": "horn-l",
+        "parent": 7,
         "role": "Horn",
         "surface": "Stone",
+        "joint": [
+          -3.4,
+          2.6,
+          1.5
+        ],
         "center": [
           -4.2,
           0,
@@ -282,6 +399,13 @@
           0.8,
           0.8
         ],
+        "tilt": [
+          0,
+          0,
+          -0.45
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           0.90044713,
           -0.34626898,
@@ -303,8 +427,14 @@
       },
       {
         "id": "horn-r",
+        "parent": 7,
         "role": "Horn",
         "surface": "Stone",
+        "joint": [
+          3.4,
+          2.6,
+          1.5
+        ],
         "center": [
           4.2,
           0,
@@ -315,6 +445,13 @@
           0.8,
           0.8
         ],
+        "tilt": [
+          0,
+          0,
+          0.45
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           0.90044713,
           0.34626898,
@@ -336,8 +473,14 @@
       },
       {
         "id": "tail",
+        "parent": 0,
         "role": "Tail",
         "surface": "Fur",
+        "joint": [
+          0,
+          3,
+          -13
+        ],
         "center": [
           0,
           0,
@@ -348,6 +491,13 @@
           0.8,
           4
         ],
+        "tilt": [
+          -0.9,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.25,
         "world": [
           1,
           0,
@@ -373,11 +523,25 @@
     "archetype": "Biped",
     "height": 72,
     "rootHeight": 29.5,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Sweep",
+      "Roar",
+      "ShakeOff"
+    ],
+    "stompRole": "LegRight",
     "parts": [
       {
         "id": "pelvis",
+        "parent": -1,
         "role": "Pelvis",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -388,6 +552,13 @@
           3.5,
           6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -409,8 +580,14 @@
       },
       {
         "id": "leg-l",
+        "parent": 0,
         "role": "LegLeft",
         "surface": "Stone",
+        "joint": [
+          -5.5,
+          -3.5,
+          0
+        ],
         "center": [
           0,
           -13,
@@ -421,6 +598,13 @@
           13,
           3.6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.28,
         "world": [
           1,
           0,
@@ -442,8 +626,14 @@
       },
       {
         "id": "leg-r",
+        "parent": 0,
         "role": "LegRight",
         "surface": "Stone",
+        "joint": [
+          5.5,
+          -3.5,
+          0
+        ],
         "center": [
           0,
           -13,
@@ -454,6 +644,13 @@
           13,
           3.6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.28,
         "world": [
           1,
           0,
@@ -475,8 +672,14 @@
       },
       {
         "id": "torso",
+        "parent": 0,
         "role": "Torso",
         "surface": "Glass",
+        "joint": [
+          0,
+          3.5,
+          0
+        ],
         "center": [
           0,
           15,
@@ -487,6 +690,13 @@
           15,
           7.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -508,8 +718,14 @@
       },
       {
         "id": "head",
+        "parent": 3,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          30,
+          0
+        ],
         "center": [
           0,
           5,
@@ -520,6 +736,13 @@
           5,
           5.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -541,8 +764,14 @@
       },
       {
         "id": "crown",
+        "parent": 4,
         "role": "Ornament",
         "surface": "Glass",
+        "joint": [
+          0,
+          10,
+          0
+        ],
         "center": [
           0,
           4,
@@ -553,6 +782,13 @@
           4,
           3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -574,8 +810,14 @@
       },
       {
         "id": "arm-l",
+        "parent": 3,
         "role": "ArmLeft",
         "surface": "Stone",
+        "joint": [
+          -11,
+          27,
+          0
+        ],
         "center": [
           -3.5,
           -13,
@@ -586,6 +828,13 @@
           13,
           3.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.2,
         "world": [
           1,
           0,
@@ -607,8 +856,14 @@
       },
       {
         "id": "arm-r",
+        "parent": 3,
         "role": "ArmRight",
         "surface": "Stone",
+        "joint": [
+          11,
+          27,
+          0
+        ],
         "center": [
           3.5,
           -13,
@@ -619,6 +874,13 @@
           13,
           3.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.2,
         "world": [
           1,
           0,
@@ -644,11 +906,24 @@
     "archetype": "Biped",
     "height": 47,
     "rootHeight": 21,
+    "floats": false,
+    "attacks": [
+      "Sweep",
+      "Roar",
+      "ShakeOff"
+    ],
+    "stompRole": "LegRight",
     "parts": [
       {
         "id": "pelvis",
+        "parent": -1,
         "role": "Pelvis",
         "surface": "Moss",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -659,6 +934,13 @@
           3,
           4.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -680,8 +962,14 @@
       },
       {
         "id": "skirt",
+        "parent": 0,
         "role": "Ornament",
         "surface": "Moss",
+        "joint": [
+          0,
+          -3,
+          0
+        ],
         "center": [
           0,
           -6,
@@ -692,6 +980,13 @@
           6,
           6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -713,8 +1008,14 @@
       },
       {
         "id": "leg-l",
+        "parent": 0,
         "role": "LegLeft",
         "surface": "Moss",
+        "joint": [
+          -3.5,
+          -3,
+          0
+        ],
         "center": [
           0,
           -9,
@@ -725,6 +1026,13 @@
           9,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.22,
         "world": [
           1,
           0,
@@ -746,8 +1054,14 @@
       },
       {
         "id": "leg-r",
+        "parent": 0,
         "role": "LegRight",
         "surface": "Moss",
+        "joint": [
+          3.5,
+          -3,
+          0
+        ],
         "center": [
           0,
           -9,
@@ -758,6 +1072,13 @@
           9,
           2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.22,
         "world": [
           1,
           0,
@@ -779,8 +1100,14 @@
       },
       {
         "id": "torso",
+        "parent": 0,
         "role": "Torso",
         "surface": "Moss",
+        "joint": [
+          0,
+          3,
+          0
+        ],
         "center": [
           0,
           9,
@@ -791,6 +1118,13 @@
           9,
           3.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -812,8 +1146,14 @@
       },
       {
         "id": "head",
+        "parent": 4,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          18,
+          0
+        ],
         "center": [
           0,
           3.5,
@@ -824,6 +1164,13 @@
           3.5,
           3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -845,8 +1192,14 @@
       },
       {
         "id": "crown",
+        "parent": 5,
         "role": "Ornament",
         "surface": "Gold",
+        "joint": [
+          0,
+          7,
+          0
+        ],
         "center": [
           0,
           3,
@@ -857,6 +1210,13 @@
           3,
           1
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -878,8 +1238,14 @@
       },
       {
         "id": "arm-l",
+        "parent": 4,
         "role": "ArmLeft",
         "surface": "Moss",
+        "joint": [
+          -5.5,
+          16,
+          0
+        ],
         "center": [
           -2,
           -9,
@@ -890,6 +1256,13 @@
           9,
           1.8
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.15,
         "world": [
           1,
           0,
@@ -911,8 +1284,14 @@
       },
       {
         "id": "arm-r",
+        "parent": 4,
         "role": "ArmRight",
         "surface": "Moss",
+        "joint": [
+          5.5,
+          16,
+          0
+        ],
         "center": [
           2,
           -9,
@@ -923,6 +1302,13 @@
           9,
           1.8
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.15,
         "world": [
           1,
           0,
@@ -948,11 +1334,25 @@
     "archetype": "Quadruped",
     "height": 24,
     "rootHeight": 11.5,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Sweep",
+      "Charge",
+      "ShakeOff"
+    ],
+    "stompRole": "LegFrontLeft",
     "parts": [
       {
         "id": "body",
+        "parent": -1,
         "role": "Body",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -963,6 +1363,13 @@
           4.5,
           18
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -984,8 +1391,14 @@
       },
       {
         "id": "leg-fl",
+        "parent": 0,
         "role": "LegFrontLeft",
         "surface": "Obsidian",
+        "joint": [
+          -7,
+          -3,
+          12
+        ],
         "center": [
           0,
           -4.25,
@@ -996,6 +1409,13 @@
           4.25,
           2.3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.42,
         "world": [
           1,
           0,
@@ -1017,8 +1437,14 @@
       },
       {
         "id": "leg-fr",
+        "parent": 0,
         "role": "LegFrontRight",
         "surface": "Obsidian",
+        "joint": [
+          7,
+          -3,
+          12
+        ],
         "center": [
           0,
           -4.25,
@@ -1029,6 +1455,13 @@
           4.25,
           2.3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.42,
         "world": [
           1,
           0,
@@ -1050,8 +1483,14 @@
       },
       {
         "id": "leg-bl",
+        "parent": 0,
         "role": "LegBackLeft",
         "surface": "Obsidian",
+        "joint": [
+          -7,
+          -3,
+          -12
+        ],
         "center": [
           0,
           -4.25,
@@ -1062,6 +1501,13 @@
           4.25,
           2.3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.42,
         "world": [
           1,
           0,
@@ -1083,8 +1529,14 @@
       },
       {
         "id": "leg-br",
+        "parent": 0,
         "role": "LegBackRight",
         "surface": "Obsidian",
+        "joint": [
+          7,
+          -3,
+          -12
+        ],
         "center": [
           0,
           -4.25,
@@ -1095,6 +1547,13 @@
           4.25,
           2.3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.42,
         "world": [
           1,
           0,
@@ -1116,8 +1575,14 @@
       },
       {
         "id": "neck",
+        "parent": 0,
         "role": "Neck",
         "surface": "Stone",
+        "joint": [
+          0,
+          0.5,
+          18
+        ],
         "center": [
           0,
           0,
@@ -1128,6 +1593,13 @@
           3.5,
           4
         ],
+        "tilt": [
+          0.1,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1149,8 +1621,14 @@
       },
       {
         "id": "head",
+        "parent": 5,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          8
+        ],
         "center": [
           0,
           -0.5,
@@ -1161,6 +1639,13 @@
           3,
           5.5
         ],
+        "tilt": [
+          0.1,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1182,8 +1667,14 @@
       },
       {
         "id": "tail-1",
+        "parent": 0,
         "role": "Tail",
         "surface": "Stone",
+        "joint": [
+          0,
+          1,
+          -18
+        ],
         "center": [
           0,
           0,
@@ -1194,6 +1685,13 @@
           3,
           6
         ],
+        "tilt": [
+          -0.22,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.2,
         "world": [
           1,
           0,
@@ -1215,8 +1713,14 @@
       },
       {
         "id": "tail-2",
+        "parent": 7,
         "role": "Tail",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          -12
+        ],
         "center": [
           0,
           0,
@@ -1227,6 +1731,13 @@
           2,
           6
         ],
+        "tilt": [
+          -0.12,
+          0,
+          0
+        ],
+        "gaitPhase": 0.15,
+        "gaitAmplitude": 0.28,
         "world": [
           0.9744528,
           -0.07489868,
@@ -1248,8 +1759,14 @@
       },
       {
         "id": "tail-3",
+        "parent": 8,
         "role": "Tail",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          -12
+        ],
         "center": [
           0,
           0,
@@ -1260,6 +1777,13 @@
           1.3,
           5
         ],
+        "tilt": [
+          -0.05,
+          0,
+          0
+        ],
+        "gaitPhase": 0.3,
+        "gaitAmplitude": 0.35,
         "world": [
           0.8476683,
           -0.19223608,
@@ -1281,8 +1805,14 @@
       },
       {
         "id": "plate-0",
+        "parent": 0,
         "role": "Fin",
         "surface": "Obsidian",
+        "joint": [
+          0,
+          4.5,
+          10
+        ],
         "center": [
           0,
           2,
@@ -1293,6 +1823,13 @@
           2,
           3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1314,8 +1851,14 @@
       },
       {
         "id": "plate-1",
+        "parent": 0,
         "role": "Fin",
         "surface": "Obsidian",
+        "joint": [
+          0,
+          4.5,
+          0
+        ],
         "center": [
           0,
           2,
@@ -1326,6 +1869,13 @@
           2,
           3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1347,8 +1897,14 @@
       },
       {
         "id": "plate-2",
+        "parent": 0,
         "role": "Fin",
         "surface": "Obsidian",
+        "joint": [
+          0,
+          4.5,
+          -10
+        ],
         "center": [
           0,
           2,
@@ -1359,6 +1915,13 @@
           2,
           3
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1384,11 +1947,25 @@
     "archetype": "Biped",
     "height": 42,
     "rootHeight": 16,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Sweep",
+      "Roar",
+      "ShakeOff"
+    ],
+    "stompRole": "ArmRight",
     "parts": [
       {
         "id": "pelvis",
+        "parent": -1,
         "role": "Pelvis",
         "surface": "Fur",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -1399,6 +1976,13 @@
           4,
           5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1420,8 +2004,14 @@
       },
       {
         "id": "leg-l",
+        "parent": 0,
         "role": "LegLeft",
         "surface": "Fur",
+        "joint": [
+          -4.5,
+          -4,
+          0
+        ],
         "center": [
           0,
           -6,
@@ -1432,6 +2022,13 @@
           6,
           2.8
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.25,
         "world": [
           1,
           0,
@@ -1453,8 +2050,14 @@
       },
       {
         "id": "leg-r",
+        "parent": 0,
         "role": "LegRight",
         "surface": "Fur",
+        "joint": [
+          4.5,
+          -4,
+          0
+        ],
         "center": [
           0,
           -6,
@@ -1465,6 +2068,13 @@
           6,
           2.8
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.25,
         "world": [
           1,
           0,
@@ -1486,8 +2096,14 @@
       },
       {
         "id": "torso",
+        "parent": 0,
         "role": "Torso",
         "surface": "Fur",
+        "joint": [
+          0,
+          4,
+          0
+        ],
         "center": [
           0,
           11,
@@ -1498,6 +2114,13 @@
           11,
           6
         ],
+        "tilt": [
+          0.55,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1519,8 +2142,14 @@
       },
       {
         "id": "head",
+        "parent": 3,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          22,
+          1
+        ],
         "center": [
           0,
           4,
@@ -1531,6 +2160,13 @@
           4.5,
           4.5
         ],
+        "tilt": [
+          -0.5,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1552,8 +2188,14 @@
       },
       {
         "id": "arm-l",
+        "parent": 3,
         "role": "ArmLeft",
         "surface": "Fur",
+        "joint": [
+          -9,
+          19,
+          0
+        ],
         "center": [
           -2.6,
           -17.5,
@@ -1564,6 +2206,13 @@
           9.5,
           2.2
         ],
+        "tilt": [
+          -0.55,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.38,
         "world": [
           1,
           0,
@@ -1585,8 +2234,14 @@
       },
       {
         "id": "arm-r",
+        "parent": 3,
         "role": "ArmRight",
         "surface": "Fur",
+        "joint": [
+          9,
+          19,
+          0
+        ],
         "center": [
           2.6,
           -17.5,
@@ -1597,6 +2252,13 @@
           9.5,
           2.2
         ],
+        "tilt": [
+          -0.55,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.38,
         "world": [
           1,
           0,
@@ -1622,11 +2284,25 @@
     "archetype": "Serpent",
     "height": 12,
     "rootHeight": 1.2,
+    "floats": true,
+    "attacks": [
+      "Sweep",
+      "Roar",
+      "Charge",
+      "ShakeOff"
+    ],
+    "stompRole": "Head",
     "parts": [
       {
         "id": "seg-0",
+        "parent": -1,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -1637,6 +2313,13 @@
           4.5,
           7
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1658,8 +2341,14 @@
       },
       {
         "id": "head",
+        "parent": 0,
         "role": "Head",
         "surface": "Stone",
+        "joint": [
+          0,
+          1,
+          7
+        ],
         "center": [
           0,
           0,
@@ -1670,6 +2359,13 @@
           4,
           6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -1691,8 +2387,14 @@
       },
       {
         "id": "seg-1",
+        "parent": 0,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -7
+        ],
         "center": [
           0,
           0,
@@ -1703,6 +2405,13 @@
           4.2525,
           6.615
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.11,
+        "gaitAmplitude": 0.2,
         "world": [
           0.9918848,
           5.820766E-11,
@@ -1724,8 +2433,14 @@
       },
       {
         "id": "seg-2",
+        "parent": 2,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -13.23
+        ],
         "center": [
           0,
           0,
@@ -1736,6 +2451,13 @@
           4.005,
           6.23
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.22,
+        "gaitAmplitude": 0.2,
         "world": [
           0.94798934,
           0.0020785043,
@@ -1757,8 +2479,14 @@
       },
       {
         "id": "fin-2",
+        "parent": 3,
         "role": "Fin",
         "surface": "Coral",
+        "joint": [
+          0,
+          4.005,
+          -6.23
+        ],
         "center": [
           0,
           3,
@@ -1769,6 +2497,13 @@
           3,
           3.56
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           0.94798934,
           0.0020785043,
@@ -1790,8 +2525,14 @@
       },
       {
         "id": "seg-3",
+        "parent": 3,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -12.46
+        ],
         "center": [
           0,
           0,
@@ -1802,6 +2543,13 @@
           3.7575002,
           5.8450003
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.32999998,
+        "gaitAmplitude": 0.2,
         "world": [
           0.87798154,
           0.0072266636,
@@ -1823,8 +2571,14 @@
       },
       {
         "id": "seg-4",
+        "parent": 5,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -11.690001
+        ],
         "center": [
           0,
           0,
@@ -1835,6 +2589,13 @@
           3.5099998,
           5.46
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.44,
+        "gaitAmplitude": 0.2,
         "world": [
           0.840419,
           0.011112043,
@@ -1856,8 +2617,14 @@
       },
       {
         "id": "fin-4",
+        "parent": 6,
         "role": "Fin",
         "surface": "Coral",
+        "joint": [
+          0,
+          3.5099998,
+          -5.46
+        ],
         "center": [
           0,
           3,
@@ -1868,6 +2635,13 @@
           3,
           3.12
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           0.840419,
           0.011112043,
@@ -1889,8 +2663,14 @@
       },
       {
         "id": "seg-5",
+        "parent": 6,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -10.92
+        ],
         "center": [
           0,
           0,
@@ -1901,6 +2681,13 @@
           3.2625,
           5.0750003
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.55,
+        "gaitAmplitude": 0.2,
         "world": [
           0.872227,
           0.006340462,
@@ -1922,8 +2709,14 @@
       },
       {
         "id": "seg-6",
+        "parent": 8,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -10.150001
+        ],
         "center": [
           0,
           0,
@@ -1934,6 +2727,13 @@
           3.015,
           4.69
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.65999997,
+        "gaitAmplitude": 0.2,
         "world": [
           0.941714,
           -0.010150266,
@@ -1955,8 +2755,14 @@
       },
       {
         "id": "fin-6",
+        "parent": 9,
         "role": "Fin",
         "surface": "Coral",
+        "joint": [
+          0,
+          3.015,
+          -4.69
+        ],
         "center": [
           0,
           3,
@@ -1967,6 +2773,13 @@
           3,
           2.68
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           0.941714,
           -0.010150266,
@@ -1988,8 +2801,14 @@
       },
       {
         "id": "seg-7",
+        "parent": 9,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -9.38
+        ],
         "center": [
           0,
           0,
@@ -2000,6 +2819,13 @@
           2.7675,
           4.3050003
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.77,
+        "gaitAmplitude": 0.2,
         "world": [
           0.9889223,
           -0.031480577,
@@ -2021,8 +2847,14 @@
       },
       {
         "id": "seg-8",
+        "parent": 11,
         "role": "Segment",
         "surface": "Coral",
+        "joint": [
+          0,
+          0,
+          -8.610001
+        ],
         "center": [
           0,
           0,
@@ -2033,6 +2865,13 @@
           2.52,
           3.92
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.88,
+        "gaitAmplitude": 0.2,
         "world": [
           0.99890965,
           -0.0457355,
@@ -2058,11 +2897,25 @@
     "archetype": "Biped",
     "height": 38,
     "rootHeight": 17,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Sweep",
+      "Roar",
+      "ShakeOff"
+    ],
+    "stompRole": "LegRight",
     "parts": [
       {
         "id": "pelvis",
+        "parent": -1,
         "role": "Pelvis",
         "surface": "Stone",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -2073,6 +2926,13 @@
           3,
           5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2094,8 +2954,14 @@
       },
       {
         "id": "leg-l",
+        "parent": 0,
         "role": "LegLeft",
         "surface": "Obsidian",
+        "joint": [
+          -4.8,
+          -3,
+          0
+        ],
         "center": [
           0,
           -7,
@@ -2106,6 +2972,13 @@
           7,
           3.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.26,
         "world": [
           1,
           0,
@@ -2127,8 +3000,14 @@
       },
       {
         "id": "leg-r",
+        "parent": 0,
         "role": "LegRight",
         "surface": "Obsidian",
+        "joint": [
+          4.8,
+          -3,
+          0
+        ],
         "center": [
           0,
           -7,
@@ -2139,6 +3018,13 @@
           7,
           3.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.26,
         "world": [
           1,
           0,
@@ -2160,8 +3046,14 @@
       },
       {
         "id": "torso",
+        "parent": 0,
         "role": "Torso",
         "surface": "Stone",
+        "joint": [
+          0,
+          3,
+          0
+        ],
         "center": [
           0,
           10,
@@ -2172,6 +3064,13 @@
           10,
           6.5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2193,8 +3092,14 @@
       },
       {
         "id": "head",
+        "parent": 3,
         "role": "Head",
         "surface": "Obsidian",
+        "joint": [
+          0,
+          20,
+          0
+        ],
         "center": [
           0,
           4,
@@ -2205,6 +3110,13 @@
           4,
           4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2226,8 +3138,14 @@
       },
       {
         "id": "arm-l",
+        "parent": 3,
         "role": "ArmLeft",
         "surface": "Stone",
+        "joint": [
+          -10,
+          17,
+          0
+        ],
         "center": [
           -3.5,
           -10,
@@ -2238,6 +3156,13 @@
           10,
           3.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.2,
         "world": [
           1,
           0,
@@ -2259,8 +3184,14 @@
       },
       {
         "id": "arm-r",
+        "parent": 3,
         "role": "ArmRight",
         "surface": "Stone",
+        "joint": [
+          10,
+          17,
+          0
+        ],
         "center": [
           3.5,
           -10,
@@ -2271,6 +3202,13 @@
           10,
           3.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.2,
         "world": [
           1,
           0,
@@ -2296,11 +3234,25 @@
     "archetype": "Ship",
     "height": 48,
     "rootHeight": 1.5,
+    "floats": true,
+    "attacks": [
+      "Roar",
+      "Charge",
+      "Sweep",
+      "ShakeOff"
+    ],
+    "stompRole": "Head",
     "parts": [
       {
         "id": "hull",
+        "parent": -1,
         "role": "Body",
         "surface": "Wood",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -2311,6 +3263,13 @@
           5,
           26
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2332,8 +3291,14 @@
       },
       {
         "id": "stern",
+        "parent": 0,
         "role": "Ornament",
         "surface": "Wood",
+        "joint": [
+          0,
+          5,
+          -19
+        ],
         "center": [
           0,
           4,
@@ -2344,6 +3309,13 @@
           4,
           6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2365,8 +3337,14 @@
       },
       {
         "id": "head",
+        "parent": 0,
         "role": "Head",
         "surface": "Gold",
+        "joint": [
+          0,
+          3,
+          26
+        ],
         "center": [
           0,
           4,
@@ -2377,6 +3355,13 @@
           5,
           3.5
         ],
+        "tilt": [
+          -0.35,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2398,8 +3383,14 @@
       },
       {
         "id": "mast-fore",
+        "parent": 0,
         "role": "Mast",
         "surface": "Wood",
+        "joint": [
+          0,
+          5,
+          9
+        ],
         "center": [
           0,
           15,
@@ -2410,6 +3401,13 @@
           15,
           1
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.05,
         "world": [
           1,
           0,
@@ -2431,8 +3429,14 @@
       },
       {
         "id": "sail-fore",
+        "parent": 3,
         "role": "Sail",
         "surface": "Cloth",
+        "joint": [
+          0,
+          17,
+          0
+        ],
         "center": [
           0,
           0,
@@ -2443,6 +3447,13 @@
           8,
           0.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.1,
         "world": [
           1,
           0,
@@ -2464,8 +3475,14 @@
       },
       {
         "id": "mast-main",
+        "parent": 0,
         "role": "Mast",
         "surface": "Wood",
+        "joint": [
+          0,
+          5,
+          -5
+        ],
         "center": [
           0,
           20,
@@ -2476,6 +3493,13 @@
           20,
           1.2
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.05,
         "world": [
           1,
           0,
@@ -2497,8 +3521,14 @@
       },
       {
         "id": "sail-main",
+        "parent": 5,
         "role": "Sail",
         "surface": "Cloth",
+        "joint": [
+          0,
+          22,
+          0
+        ],
         "center": [
           0,
           0,
@@ -2509,6 +3539,13 @@
           10,
           0.4
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.1,
         "world": [
           1,
           0,
@@ -2534,11 +3571,25 @@
     "archetype": "Biped",
     "height": 62,
     "rootHeight": 25,
+    "floats": false,
+    "attacks": [
+      "Stomp",
+      "Sweep",
+      "Roar",
+      "ShakeOff"
+    ],
+    "stompRole": "LegRight",
     "parts": [
       {
         "id": "pelvis",
+        "parent": -1,
         "role": "Pelvis",
         "surface": "Metal",
+        "joint": [
+          0,
+          0,
+          0
+        ],
         "center": [
           0,
           0,
@@ -2549,6 +3600,13 @@
           3,
           5
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2570,8 +3628,14 @@
       },
       {
         "id": "leg-l",
+        "parent": 0,
         "role": "LegLeft",
         "surface": "Metal",
+        "joint": [
+          -4.5,
+          -3,
+          0
+        ],
         "center": [
           0,
           -11,
@@ -2582,6 +3646,13 @@
           11,
           2.6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.3,
         "world": [
           1,
           0,
@@ -2603,8 +3674,14 @@
       },
       {
         "id": "leg-r",
+        "parent": 0,
         "role": "LegRight",
         "surface": "Metal",
+        "joint": [
+          4.5,
+          -3,
+          0
+        ],
         "center": [
           0,
           -11,
@@ -2615,6 +3692,13 @@
           11,
           2.6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.3,
         "world": [
           1,
           0,
@@ -2636,8 +3720,14 @@
       },
       {
         "id": "torso",
+        "parent": 0,
         "role": "Torso",
         "surface": "Gold",
+        "joint": [
+          0,
+          3,
+          0
+        ],
         "center": [
           0,
           10,
@@ -2648,6 +3738,13 @@
           10,
           6
         ],
+        "tilt": [
+          0,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2669,8 +3766,14 @@
       },
       {
         "id": "neck",
+        "parent": 3,
         "role": "Neck",
         "surface": "Metal",
+        "joint": [
+          0,
+          19,
+          3
+        ],
         "center": [
           0,
           1,
@@ -2681,6 +3784,13 @@
           2.5,
           3
         ],
+        "tilt": [
+          -0.35,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2702,8 +3812,14 @@
       },
       {
         "id": "head",
+        "parent": 4,
         "role": "Head",
         "surface": "Gold",
+        "joint": [
+          0,
+          1,
+          6
+        ],
         "center": [
           0,
           1.5,
@@ -2714,6 +3830,13 @@
           3.5,
           4.5
         ],
+        "tilt": [
+          0.35,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2735,8 +3858,14 @@
       },
       {
         "id": "beak",
+        "parent": 5,
         "role": "Ornament",
         "surface": "Gold",
+        "joint": [
+          0,
+          0.5,
+          7
+        ],
         "center": [
           0,
           -0.5,
@@ -2747,6 +3876,13 @@
           1.3,
           2.5
         ],
+        "tilt": [
+          0.25,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2768,8 +3904,14 @@
       },
       {
         "id": "crest",
+        "parent": 5,
         "role": "Ornament",
         "surface": "Gold",
+        "joint": [
+          0,
+          5,
+          0
+        ],
         "center": [
           0,
           2.5,
@@ -2780,6 +3922,13 @@
           2.5,
           3
         ],
+        "tilt": [
+          -0.4,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0,
         "world": [
           1,
           0,
@@ -2801,8 +3950,14 @@
       },
       {
         "id": "wing-l",
+        "parent": 3,
         "role": "ArmLeft",
         "surface": "Metal",
+        "joint": [
+          -8,
+          17,
+          -1
+        ],
         "center": [
           -13,
           -1.5,
@@ -2813,6 +3968,13 @@
           1.2,
           5
         ],
+        "tilt": [
+          0,
+          0,
+          -0.25
+        ],
+        "gaitPhase": 0.5,
+        "gaitAmplitude": 0.12,
         "world": [
           0.9689124,
           -0.24740396,
@@ -2834,8 +3996,14 @@
       },
       {
         "id": "wing-r",
+        "parent": 3,
         "role": "ArmRight",
         "surface": "Metal",
+        "joint": [
+          8,
+          17,
+          -1
+        ],
         "center": [
           13,
           -1.5,
@@ -2846,6 +4014,13 @@
           1.2,
           5
         ],
+        "tilt": [
+          0,
+          0,
+          0.25
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.12,
         "world": [
           0.9689124,
           0.24740396,
@@ -2867,8 +4042,14 @@
       },
       {
         "id": "tail",
+        "parent": 0,
         "role": "Tail",
         "surface": "Metal",
+        "joint": [
+          0,
+          0,
+          -5
+        ],
         "center": [
           0,
           -1.5,
@@ -2879,6 +4060,13 @@
           1,
           6
         ],
+        "tilt": [
+          -0.45,
+          0,
+          0
+        ],
+        "gaitPhase": 0,
+        "gaitAmplitude": 0.15,
         "world": [
           1,
           0,

@@ -9,6 +9,9 @@ public sealed partial class WorldRenderer
 {
     private readonly List<FireEffect> fires = [];
     private readonly List<Node> fireLights = [];
+    private readonly List<(Node Node, Vector3 BasePos, float BaseYaw, float Phase)> floatingWrecks = [];
+    private readonly List<(Node Node, Vector3 BasePos, float Phase)> shrineLamps = [];
+    private readonly List<(Material Material, int Index)> neonMaterials = [];
 
     private MaterialOptions StoneOptions(Vector3 color, float relief, Vector3 moss, float mossAmount, float seed, bool wood = false, bool fur = false, bool glass = false, Vector3 glow = default, float glowIntensity = 0) =>
         MaterialOptions.Pbr(new Vector4(color, 1), 0, .85f) with
@@ -153,9 +156,11 @@ public sealed partial class WorldRenderer
                     bell.Scale = new Vector3(h.X * .45f, tier * .5f, h.Z * .45f);
                     if (o.Kind == ObstacleKind.Shrine)
                     {
-                        var lamp = Mesh(sphere, gold, new Vector3(0, h.Y + .4f, 0), new Vector3(.35f), root);
+                        var lampPos = new Vector3(0, h.Y + .4f, 0);
+                        var lamp = Mesh(sphere, gold, lampPos, new Vector3(.35f), root);
                         if (Quality >= 2 && (night || region.Weather == Weather.Dawn)) Scene.AddLight(Light.Point(new Vector3(1f, .7f, .35f), 30, 18), root).Position = new Vector3(0, h.Y + 1, 0);
                         lamp.CastShadow = false;
+                        shrineLamps.Add((lamp, lampPos, i * 1.13f));
                     }
                     break;
                 }
@@ -201,7 +206,11 @@ public sealed partial class WorldRenderer
                     Scene.AddMesh(MeshFactory.SculptedBox(Scene, o.Half, .3f, 0, i, .35f, 24), facade, root);
                     if (i % 3 == 0)
                     {
-                        var neon = Mat($"neon-{i % 4}", () => MaterialOptions.Basic(new Vector4((i % 4) switch { 0 => new Vector3(1, .2f, .6f), 1 => new Vector3(.2f, .9f, 1), 2 => new Vector3(1, .7f, .2f), _ => new Vector3(.6f, .3f, 1) }, 1)) with { EmissiveIntensity = 3 });
+                        var neonIdx = i % 4;
+                        var neonKey = $"neon-{neonIdx}";
+                        var existed = palette.ContainsKey(neonKey);
+                        var neon = Mat(neonKey, () => MaterialOptions.Basic(new Vector4(neonIdx switch { 0 => new Vector3(1, .2f, .6f), 1 => new Vector3(.2f, .9f, 1), 2 => new Vector3(1, .7f, .2f), _ => new Vector3(.6f, .3f, 1) }, 1)) with { EmissiveIntensity = 3 });
+                        if (!existed) neonMaterials.Add((neon, neonIdx));
                         var sign = Mesh(box, neon, new Vector3(0, o.Half.Y * (.3f + (i % 4) * .12f), o.Half.Z + .2f), new Vector3(o.Half.X * 1.2f, 2.2f, .25f), root);
                         sign.CastShadow = false;
                     }
@@ -444,11 +453,13 @@ public sealed partial class WorldRenderer
             var a = random.NextSingle() * Mathx.Tau;
             var r = region.ArenaRadius * (.5f + random.NextSingle() * .8f);
             var p = new Vector3(MathF.Sin(a) * r, region.WaterLevel - 1.5f, MathF.Cos(a) * r);
-            var hull = Scene.AddMesh(MeshFactory.SculptedBox(Scene, new Vector3(2.5f, 2, 9), 1.2f, .3f, i + 40, .8f, 10), wood);
-            hull.Position = p;
-            hull.Rotation = Quaternion.CreateFromYawPitchRoll(a, .2f, .5f);
-            var mast = Mesh(cylinder, wood, p + new Vector3(0, 5, 0), new Vector3(.4f, 12, .4f));
-            mast.Rotation = Quaternion.CreateFromYawPitchRoll(a, .5f, .3f);
+            var wreckRoot = Scene.CreateNode(name: $"wreck-{i}");
+            wreckRoot.Position = p;
+            wreckRoot.Rotation = Quaternion.CreateFromYawPitchRoll(a, .2f, .5f);
+            Scene.AddMesh(MeshFactory.SculptedBox(Scene, new Vector3(2.5f, 2, 9), 1.2f, .3f, i + 40, .8f, 10), wood, wreckRoot);
+            var mast = Mesh(cylinder, wood, new Vector3(0, 5, 0), new Vector3(.4f, 12, .4f), wreckRoot);
+            mast.Rotation = Quaternion.CreateFromYawPitchRoll(0, .3f, -.2f);
+            floatingWrecks.Add((wreckRoot, p, a, i * 1.37f));
         }
     }
 
@@ -458,6 +469,28 @@ public sealed partial class WorldRenderer
         {
             fires[i].Update(dt);
             if (i < fireLights.Count) fireLights[i].Light = Light.Point(new Vector3(.3f, .55f, 1f), 70 * fires[i].Flicker, 30);
+        }
+        for (var i = 0; i < floatingWrecks.Count; i++)
+        {
+            var (node, basePos, baseYaw, phase) = floatingWrecks[i];
+            var swell = MathF.Sin(Time * .85f + phase);
+            var roll = MathF.Cos(Time * .65f + phase * 1.3f);
+            node.Position = basePos + new Vector3(0, swell * .35f, 0);
+            node.Rotation = Quaternion.CreateFromYawPitchRoll(baseYaw, .2f + swell * .055f, .5f + roll * .07f);
+        }
+        for (var i = 0; i < shrineLamps.Count; i++)
+        {
+            var (node, basePos, phase) = shrineLamps[i];
+            var bob = MathF.Sin(Time * 1.9f + phase);
+            node.Position = basePos + new Vector3(0, bob * .14f, 0);
+            var s = .35f * (1f + .09f * MathF.Sin(Time * 3.1f + phase));
+            node.Scale = new Vector3(s);
+        }
+        for (var i = 0; i < neonMaterials.Count; i++)
+        {
+            var (mat, idx) = neonMaterials[i];
+            var hum = 2.7f + .55f * MathF.Sin(Time * (2.6f + idx * .9f) + idx * 1.7f) + .2f * MathF.Sin(Time * 19f + idx * 3.1f);
+            mat.Update(o => o with { EmissiveIntensity = hum });
         }
     }
 }

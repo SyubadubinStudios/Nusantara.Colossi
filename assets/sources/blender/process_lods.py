@@ -23,5 +23,5 @@ for h in HEADS:
     t1 = decimate(ob, LOD_TRIS)
     downscale_images(LOD_TEX)
     out = os.path.join(MODELS, "heads", "lod1", h + ".glb")
-    export_glb(out, image_format='JPEG', jpeg_quality=80)
+    export_glb(out, animations=True, image_format='JPEG', jpeg_quality=80)
     print("LOD", h, "tris", t0, "->", t1, "bytes", os.path.getsize(out))
